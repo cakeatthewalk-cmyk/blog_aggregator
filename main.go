@@ -2,8 +2,13 @@ package main
 
 import (
 	"fmt"
+	"os"
+
+	"database/sql"
 
 	"github.com/cakeatthewalk-cmyk/blog_aggregator.git/internal/config"
+	"github.com/cakeatthewalk-cmyk/blog_aggregator.git/internal/database"
+	_ "github.com/lib/pq"
 )
 
 func main() {
@@ -12,15 +17,36 @@ func main() {
 		fmt.Println("error:", err)
 		return
 	}
-	err = cfg.SetUser("Charles")
+
+	db, err := sql.Open("postgres", cfg.DbUrl)
 	if err != nil {
-		fmt.Println("error:", err)
-		return
+		fmt.Println("Problem using database")
+		os.Exit(1)
 	}
-	cfg, err = config.Read()
+	q := database.New(db)
+
+	s := state{&cfg, q}
+
+	cds := make(map[string]func(*state, command) error)
+	cmds := commands{cds}
+	args := os.Args
+
+	if len(args) < 2 {
+		fmt.Println("Not enough arguments!!!")
+		os.Exit(1)
+	}
+
+	args = args[1:]
+
+	cmd := command{args[0], args[1:]}
+
+	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
+
+	err = cmds.run(&s, cmd)
+
 	if err != nil {
-		fmt.Println("error:", err)
-		return
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	fmt.Printf("db_url: %s, user: %s", cfg.DbUrl, cfg.CurrentUserName)
 }
