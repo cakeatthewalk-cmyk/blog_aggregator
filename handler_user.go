@@ -42,6 +42,28 @@ func handlerRegister(s *state, cmd command) error {
 		return err
 	}
 	s.cfg.SetUser(username)
-	fmt.Printf("User %s was added", username)
+	fmt.Printf("User %s was added\n", username)
+	return nil
+}
+
+func handlerGetUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+
+	if err != nil {
+		return err
+	}
+
+	if len(users) == 0 {
+		return fmt.Errorf("There are no users!")
+	}
+	currentUser := ""
+	for i := 0; i < len(users); i++ {
+		currentUser = ""
+		if users[i].Name == s.cfg.CurrentUserName {
+			currentUser = " (current)"
+
+		}
+		fmt.Printf("* %s%s\n", users[i].Name, currentUser)
+	}
 	return nil
 }

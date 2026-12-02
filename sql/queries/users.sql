@@ -4,3 +4,11 @@ VALUES ($1, $2, $3, $4)
 RETURNING *;
 -- name: GetUser :one
 select * from users where name = $1;
+-- name: DeleteAllUsers :exec
+DELETE FROM users;
+
+-- name: GetUsers :many
+SELECT * FROM users;
+
+-- name: GetUserName :one
+select * from users where id = $1;
