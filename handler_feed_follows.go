@@ -33,6 +33,25 @@ func handlerFollow(s *state, cmd command, user database.User) error {
 	return nil
 }
 
+func handlerUnfollow(s *state, cmd command, user database.User) error {
+	if len(cmd.args) != 1 {
+		return fmt.Errorf("Need the feed url to unsubscribe")
+	}
+
+	feed, err := s.db.GetFeed(context.Background(), cmd.args[0])
+	if err != nil {
+		return err
+	}
+
+	par := database.DeleteFeedFollowParams{UserID: user.ID, FeedID: feed.ID}
+	err = s.db.DeleteFeedFollow(context.Background(), par)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func handlerFollowing(s *state, cmd command, user database.User) error {
 	feed_follows, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
 	if err != nil {
@@ -40,7 +59,8 @@ func handlerFollowing(s *state, cmd command, user database.User) error {
 	}
 
 	if len(feed_follows) == 0 {
-		return fmt.Errorf("You are not following any feed!")
+		fmt.Println("You do not follow anything")
+		return nil
 	}
 	fmt.Println("You are following:")
 	for i := 0; i < len(feed_follows); i++ {
