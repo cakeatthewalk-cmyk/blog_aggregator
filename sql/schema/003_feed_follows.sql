@@ -1,4 +1,4 @@
--- +goose up
+-- +goose Up
 CREATE TABLE feed_follows(
     id UUID primary key,
     created_at timestamp not null,
@@ -7,5 +7,5 @@ CREATE TABLE feed_follows(
     feed_id uuid not null references feeds(id) on delete cascade,
     UNIQUE(user_id, feed_id)
 );
--- +goose down
+-- +goose Down
 DROP TABLE feed_follows;

@@ -1,4 +1,4 @@
--- +goose up
+-- +goose Up
 CREATE TABLE feeds(
     id UUID primary key,
     created_at timestamp not null,
@@ -7,5 +7,5 @@ CREATE TABLE feeds(
     url text unique not null,
     user_id uuid not null references users(id) on delete cascade
 );
--- +goose down
+-- +goose Down
 DROP TABLE feeds;
